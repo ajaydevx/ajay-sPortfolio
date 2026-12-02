@@ -1,0 +1,126 @@
+@font-face {
+  font-family: 'Parabole';
+  src: url('./assets/Parabole.ttf') format('truetype');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* Defaults only — the theme engine overwrites ALL of these from one hex */
+  --bg-main: #0e1116;
+  --paper: #f5f6f8;
+  --paper-2: #ebeef2;
+  --ink: #14181f;
+  --accent: #3d5a80;
+  --accent-soft: #dde3ec;
+
+  /* Derived roles — everything below references the theme, never raw slate */
+  --ink-muted: color-mix(in srgb, var(--ink) 62%, transparent);
+  --ink-faint: color-mix(in srgb, var(--ink) 40%, transparent);
+  --line: color-mix(in srgb, var(--ink) 14%, transparent);
+  --line-soft: color-mix(in srgb, var(--ink) 8%, transparent);
+  --surface: color-mix(in srgb, var(--ink) 4%, transparent);
+  --on-dark: color-mix(in srgb, var(--paper) 96%, white);
+  --on-dark-muted: color-mix(in srgb, var(--paper) 68%, transparent);
+  --on-dark-line: color-mix(in srgb, var(--paper) 18%, transparent);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  background: var(--bg-main);
+  color: var(--ink);
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+body {
+  background: var(--bg-main);
+  color: var(--ink);
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  overflow-x: clip;
+  transition: background-color 0.45s ease;
+}
+
+button,
+input,
+textarea,
+select {
+  font-family: inherit;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: 'Parabole', 'Instrument Serif', Georgia, serif;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--paper);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* Word-split reveal scaffolding (GSAP drives the inner spans) */
+.w-wrap {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+
+.w-inner {
+  display: inline-block;
+  will-change: transform, opacity;
+}
+
+/* Reusable dither field wrapper */
+.bayer-field {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.bayer-field canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
