@@ -29,10 +29,10 @@ const BAYER_8X8 = [
 ];
 
 const BW_RAMP = [
-  [12, 17, 29],
-  [74, 85, 104],
-  [160, 174, 192],
-  [246, 248, 252],
+  [28, 35, 49],
+  [76, 86, 104],
+  [148, 160, 178],
+  [222, 228, 236],
 ];
 
 function hexToRgb(hex) {
@@ -56,10 +56,10 @@ function mixRgb(a, b, t) {
 function buildColorRamp(hex) {
   const base = hexToRgb(hex);
   return [
-    mixRgb(base, [6, 10, 18], 0.78),
-    mixRgb(base, [10, 16, 28], 0.32),
-    base,
-    mixRgb(base, [255, 255, 255], 0.84),
+    mixRgb(base, [18, 24, 38], 0.42),      // Mid-dark shadow (never crushed black)
+    mixRgb(base, [28, 36, 54], 0.16),      // Rich mid-low tone
+    mixRgb(base, [255, 255, 255], 0.16),   // Vibrant mid-high tone
+    mixRgb(base, [255, 255, 255], 0.44),   // Soft highlight (never blown-out white)
   ];
 }
 
@@ -109,6 +109,8 @@ const CENTER_DARK_LUMA = buildCenterDarkLuma();
 function renderBayerIcon(ctx, lumaData, fill, themeRamp) {
   const out = ctx.createImageData(GRID, GRID);
   const data = out.data;
+  const easedFill =
+    fill < 0.5 ? 2 * fill * fill : 1 - Math.pow(-2 * fill + 2, 2) / 2;
 
   for (let y = 0; y < GRID; y++) {
     const fromBottom = 1.0 - y / (GRID - 1);
@@ -118,7 +120,7 @@ function renderBayerIcon(ctx, lumaData, fill, themeRamp) {
       const th = (BAYER_8X8[y & 7][x & 7] + 0.5) / 64.0;
 
       const waveLine = fromBottom * 0.86 + th * 0.24;
-      const useColor = fill > 0.01 && fill * 1.15 > waveLine;
+      const useColor = easedFill > 0.01 && easedFill * 1.15 > waveLine;
 
       const level = Math.min(3, Math.max(0, Math.floor(luma * 3.15 + (th - 0.12))));
       const rgb = useColor ? themeRamp[level] : BW_RAMP[level];
@@ -269,6 +271,13 @@ function WorkCard({ project, hex, index, total, slotRef }) {
                 {project.id} / {String(total).padStart(2, '0')} · {project.type}
               </div>
               <h3 className="work-card-title">{project.title}</h3>
+              <div className="work-inline-meta">
+                <span>{project.role}</span>
+                <span className="work-meta-dot" aria-hidden="true">·</span>
+                <span>{project.year}</span>
+                <span className="work-meta-dot" aria-hidden="true">·</span>
+                <span className="work-meta-highlight">{project.metric}</span>
+              </div>
             </div>
           </div>
 
@@ -278,24 +287,13 @@ function WorkCard({ project, hex, index, total, slotRef }) {
           </span>
         </div>
 
-        <p className="work-card-copy">
-          <strong>{project.lead}</strong> {project.desc}
-        </p>
+        <p className="work-card-lead">{project.lead}</p>
 
-        <div className="work-meta-strip">
-          <div className="work-meta-item">
-            <span>Role</span>
-            <strong>{project.role}</strong>
-          </div>
-          <div className="work-meta-item">
-            <span>Highlight</span>
-            <strong>{project.metric}</strong>
-          </div>
-          <div className="work-meta-item">
-            <span>Year</span>
-            <strong>{project.year}</strong>
-          </div>
-        </div>
+        <ul className="work-points">
+          {project.points.map((point) => (
+            <li key={point}>{point}</li>
+          ))}
+        </ul>
 
         <div className="work-card-bottom">
           <div className="stack-row">
@@ -352,15 +350,38 @@ export default function WorkSection({ hex }) {
         ease: EASE.out,
         scrollTrigger: { trigger: ref.current, start: TRIGGER.std },
       });
+
+      slotRefs.current.forEach((slot) => {
+        if (!slot) return;
+        const card = slot.querySelector('.work-card');
+        if (!card) return;
+        gsap.from(card, {
+          autoAlpha: 0,
+          y: 28,
+          duration: DUR.base,
+          ease: EASE.settle,
+          scrollTrigger: { trigger: slot, start: TRIGGER.early, once: true },
+          clearProps: 'transform,opacity',
+        });
+      });
     }, ref);
+
+    const setters = slotRefs.current.map((slot) =>
+      slot
+        ? {
+            scale: gsap.quickTo(slot, 'scale', { duration: 0.35, ease: EASE.out }),
+            opacity: gsap.quickTo(slot, 'opacity', { duration: 0.35, ease: EASE.out }),
+            y: gsap.quickTo(slot, 'y', { duration: 0.35, ease: EASE.out }),
+          }
+        : null
+    );
 
     const updateStackDepth = () => {
       const slots = slotRefs.current;
       if (window.innerWidth <= 680) {
         slots.forEach((slot) => {
           if (!slot) return;
-          slot.style.transform = '';
-          slot.style.opacity = '';
+          gsap.set(slot, { clearProps: 'transform,opacity' });
         });
         return;
       }
@@ -368,14 +389,15 @@ export default function WorkSection({ hex }) {
       for (let i = 0; i < slots.length - 1; i++) {
         const curr = slots[i];
         const next = slots[i + 1];
-        if (!curr || !next) continue;
+        const set = setters[i];
+        if (!curr || !next || !set) continue;
         const cTop = curr.getBoundingClientRect().top;
         const nTop = next.getBoundingClientRect().top;
-        const progress = Math.max(0, Math.min(1, 1 - (nTop - cTop) / 380));
-        const scale = 1 - progress * 0.055;
-        const opacity = 1 - progress * 0.32;
-        curr.style.transform = `scale(${scale.toFixed(4)})`;
-        curr.style.opacity = opacity.toFixed(3);
+        const raw = Math.max(0, Math.min(1, 1 - (nTop - cTop) / 380));
+        const eased = 1 - Math.pow(1 - raw, 2.2);
+        set.scale(1 - eased * 0.045);
+        set.opacity(1 - eased * 0.22);
+        set.y(-eased * 8);
       }
     };
 
