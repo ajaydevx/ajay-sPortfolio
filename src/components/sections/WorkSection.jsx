@@ -247,13 +247,29 @@ function BayerProjectIcon({ project, hex, active }) {
 
 function WorkCard({ project, hex, index, total, slotRef }) {
   const [hovered, setHovered] = useState(false);
+  const [inView, setInView] = useState(false);
+  const localSlotRef = useRef(null);
   const primaryUrl = project.url || project.repo;
   const primaryLabel = project.url ? 'Visit Live ↗' : 'View GitHub ↗';
+
+  useEffect(() => {
+    const el = localSlotRef.current;
+    if (!el || !window.matchMedia('(pointer: coarse)').matches) return;
+    const io = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { rootMargin: '-25% 0px -35% 0px', threshold: 0.1 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   return (
     <div
       className="work-slot"
-      ref={slotRef}
+      ref={(el) => {
+        localSlotRef.current = el;
+        slotRef(el);
+      }}
       style={{ '--i': index }}
     >
       <article
@@ -265,7 +281,7 @@ function WorkCard({ project, hex, index, total, slotRef }) {
       >
         <div className="work-card-top">
           <div className="work-icon-heading">
-            <BayerProjectIcon project={project} hex={hex} active={hovered} />
+            <BayerProjectIcon project={project} hex={hex} active={hovered || inView} />
             <div>
               <div className="card-tag">
                 {project.id} / {String(total).padStart(2, '0')} · {project.type}
@@ -378,13 +394,11 @@ export default function WorkSection({ hex }) {
 
     const updateStackDepth = () => {
       const slots = slotRefs.current;
-      if (window.innerWidth <= 680) {
-        slots.forEach((slot) => {
-          if (!slot) return;
-          gsap.set(slot, { clearProps: 'transform,opacity' });
-        });
-        return;
-      }
+      const isMobile = window.innerWidth <= 680;
+      const range = isMobile ? 260 : 380;
+      const scaleAmt = isMobile ? 0.032 : 0.045;
+      const opacityAmt = isMobile ? 0.16 : 0.22;
+      const yAmt = isMobile ? 4 : 8;
 
       for (let i = 0; i < slots.length - 1; i++) {
         const curr = slots[i];
@@ -393,11 +407,11 @@ export default function WorkSection({ hex }) {
         if (!curr || !next || !set) continue;
         const cTop = curr.getBoundingClientRect().top;
         const nTop = next.getBoundingClientRect().top;
-        const raw = Math.max(0, Math.min(1, 1 - (nTop - cTop) / 380));
+        const raw = Math.max(0, Math.min(1, 1 - (nTop - cTop) / range));
         const eased = 1 - Math.pow(1 - raw, 2.2);
-        set.scale(1 - eased * 0.045);
-        set.opacity(1 - eased * 0.22);
-        set.y(-eased * 8);
+        set.scale(1 - eased * scaleAmt);
+        set.opacity(1 - eased * opacityAmt);
+        set.y(-eased * yAmt);
       }
     };
 

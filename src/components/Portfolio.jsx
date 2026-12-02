@@ -52,6 +52,7 @@ function Portfolio({ hex, palette, runwayRef, onReplay, onShuffle }) {
   const [navOverLight, setNavOverLight] = useState(false);
   const [istTime, setIstTime] = useState(getIstTime);
   const [entered, setEntered] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
     const id = window.setInterval(() => setIstTime(getIstTime()), 10000);
@@ -210,6 +211,7 @@ function Portfolio({ hex, palette, runwayRef, onReplay, onShuffle }) {
 
   const goTo = (e, id) => {
     e.preventDefault();
+    setMenuOpen(false);
     const lenis = lenisRef?.current;
     if (lenis) lenis.scrollTo(`#${id}`, { offset: -72, duration: 1.4 });
     else document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
@@ -252,7 +254,49 @@ function Portfolio({ hex, palette, runwayRef, onReplay, onShuffle }) {
               <span>Let&apos;s Talk</span>
               <span aria-hidden="true">↗</span>
             </a>
+
+            <button
+              type="button"
+              className={`pf-burger${menuOpen ? ' is-open' : ''}`}
+              aria-expanded={menuOpen}
+              aria-controls="pf-mobile-drawer"
+              aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              onClick={() => setMenuOpen((o) => !o)}
+            >
+              <span aria-hidden="true" />
+              <span aria-hidden="true" />
+            </button>
           </nav>
+
+          <div
+            id="pf-mobile-drawer"
+            className={`pf-mobile-drawer${menuOpen ? ' is-open' : ''}`}
+            aria-hidden={!menuOpen}
+          >
+            <div className="pf-mobile-drawer-inner">
+              {NAV.map((item) => (
+                <a
+                  key={item.id}
+                  href={`#${item.id}`}
+                  tabIndex={menuOpen ? 0 : -1}
+                  onClick={(e) => goTo(e, item.id)}
+                  className={activeNav === item.id ? 'is-active' : ''}
+                >
+                  <span>{item.label}</span>
+                  <span className="pf-mobile-arrow" aria-hidden="true">↗</span>
+                </a>
+              ))}
+              <a
+                href="#contact"
+                tabIndex={menuOpen ? 0 : -1}
+                className="pf-mobile-cta"
+                onClick={(e) => goTo(e, 'contact')}
+              >
+                <span>Let&apos;s Talk</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+            </div>
+          </div>
         </div>
       </div>
 

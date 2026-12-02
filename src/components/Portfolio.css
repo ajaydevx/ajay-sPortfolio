@@ -236,6 +236,11 @@
   box-shadow: 0 10px 28px color-mix(in srgb, var(--ink) 9%, transparent);
 }
 
+.pf-burger,
+.pf-mobile-drawer {
+  display: none;
+}
+
 /* ═══ 3. HERO ═══ */
 .pf-hero-pin {
   position: relative;
@@ -706,23 +711,67 @@
 
 @media (max-width: 680px) {
   .work-stack-track {
-    gap: 20px;
-    padding-bottom: 0;
+    gap: 20vh;
+    padding-bottom: 4vh;
   }
 
   .work-slot {
-    position: static;
+    top: calc(74px + var(--i) * 10px);
+  }
+
+  .work-card {
+    padding: 20px 18px;
+    border-radius: 20px;
   }
 
   .work-card-top {
-    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .work-icon-heading {
     gap: 12px;
   }
 
   .work-bayer-icon {
-    width: 64px;
-    height: 64px;
+    width: 60px;
+    height: 60px;
     border-radius: 14px;
+  }
+
+  .work-card-title {
+    font-size: clamp(22px, 6.2vw, 28px);
+    margin-top: 3px;
+  }
+
+  .work-inline-meta {
+    font-size: 10px;
+    gap: 6px;
+    margin-top: 5px;
+  }
+
+  .work-badge {
+    font-size: 9.5px;
+    padding: 4px 9px;
+    gap: 5px;
+  }
+
+  .work-card-lead {
+    font-size: 14px;
+    line-height: 1.45;
+    margin-bottom: 10px;
+  }
+
+  .work-points {
+    gap: 6px;
+    padding: 10px 0 12px;
+    margin-bottom: 12px;
+  }
+
+  .work-points li {
+    font-size: 13px;
+    line-height: 1.45;
+    padding-left: 14px;
   }
 }
 
@@ -1192,28 +1241,155 @@
 }
 
 @media (max-width: 640px) {
-  .pf-status {
+  .pf-status-loc,
+  .pf-status-sep,
+  .pf-status-avail > span:last-child {
     display: none;
   }
 
   .pf-nav {
-    grid-template-columns: auto 1fr;
+    grid-template-columns: auto auto;
+    justify-content: space-between;
     gap: 10px;
+    padding-top: 12px;
   }
 
-  .pf-links {
-    justify-self: end;
-    gap: 0;
-    padding: 3px;
+  .pf-brand-group {
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--bg-main) 68%, transparent);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--on-dark-line);
+    transition: background-color 0.3s ease, border-color 0.3s ease;
   }
 
-  .pf-links a {
-    font-size: 11px;
-    padding: 6px 9px;
+  .pf-nav-wrap.over-light .pf-brand-group {
+    background: color-mix(in srgb, var(--paper) 88%, transparent);
+    border-color: var(--line);
+    box-shadow: 0 6px 20px color-mix(in srgb, var(--ink) 8%, transparent);
   }
 
+  .pf-brand {
+    padding: 3px 0;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+  }
+
+  .pf-links,
   .pf-action {
     display: none;
+  }
+
+  .pf-burger {
+    pointer-events: auto;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    width: 40px;
+    height: 40px;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--paper) 55%, transparent);
+    background: color-mix(in srgb, var(--paper) 90%, transparent);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 8px 24px color-mix(in srgb, var(--ink) 14%, transparent);
+    cursor: pointer;
+    transition: transform 0.2s ease, border-color 0.25s ease;
+  }
+
+  .pf-burger span {
+    display: block;
+    width: 16px;
+    height: 1.75px;
+    border-radius: 2px;
+    background: var(--ink);
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .pf-burger.is-open span:first-child {
+    transform: translateY(3.4px) rotate(45deg);
+  }
+
+  .pf-burger.is-open span:last-child {
+    transform: translateY(-3.4px) rotate(-45deg);
+  }
+
+  .pf-mobile-drawer {
+    display: grid;
+    grid-template-rows: 0fr;
+    margin-top: 10px;
+    opacity: 0;
+    transform: translateY(-6px);
+    pointer-events: none;
+    transition:
+      grid-template-rows 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.25s ease,
+      transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .pf-mobile-drawer.is-open {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+
+  .pf-mobile-drawer-inner {
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 0 10px;
+    border-radius: 20px;
+    background: color-mix(in srgb, var(--paper) 94%, white);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid var(--line);
+    box-shadow: 0 18px 42px color-mix(in srgb, var(--ink) 18%, transparent);
+    transition: padding 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .pf-mobile-drawer.is-open .pf-mobile-drawer-inner {
+    padding: 10px;
+  }
+
+  .pf-mobile-drawer-inner a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 11px 14px;
+    border-radius: 12px;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ink);
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  .pf-mobile-drawer-inner a.is-active {
+    background: var(--bg-main);
+    color: var(--paper);
+    font-weight: 600;
+  }
+
+  .pf-mobile-arrow {
+    font-size: 12px;
+    opacity: 0.55;
+  }
+
+  .pf-mobile-drawer-inner a.pf-mobile-cta {
+    margin-top: 4px;
+    background: var(--accent);
+    color: var(--paper);
+    font-family: 'JetBrains Mono Variable', 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
   }
 
   .pf-hero-pin {
@@ -1221,7 +1397,23 @@
   }
 
   .pf-hero {
-    padding: 16px 0 140px;
+    padding: 56px 0 132px;
+  }
+
+  .pf-hero-inner {
+    gap: 18px;
+  }
+
+  .hero-eyebrow {
+    font-size: 10.5px;
+    letter-spacing: 0.16em;
+    text-align: center;
+  }
+
+  .hero-title {
+    font-size: clamp(32px, 8.4vw, 44px);
+    line-height: 1.08;
+    letter-spacing: -0.028em;
   }
 
   .mascot-dock {
@@ -1241,5 +1433,16 @@
   .contact-sub {
     flex-direction: column;
     align-items: flex-start;
+  }
+}
+
+@media (max-width: 400px) {
+  .pf-brand-group {
+    padding: 4px 8px;
+  }
+
+  .pf-links a {
+    font-size: 10px;
+    padding: 5px 7px;
   }
 }
