@@ -437,129 +437,280 @@
   overflow: hidden;
 }
 
-/* ═══ 6. WORK ═══ */
-.work-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 18px;
+/* ═══ 6. WORK (Sticky Bayer Card Stack) ═══ */
+.work-stack-track {
+  position: relative;
+  max-width: 900px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(160px, 22vh, 240px);
+  padding-bottom: 6vh;
+}
+
+.work-slot {
+  position: sticky;
+  top: calc(96px + var(--i) * 16px);
+  z-index: calc(10 + var(--i));
+  transform-origin: center top;
+  will-change: transform, opacity;
 }
 
 .work-card {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  border-radius: 22px;
-  overflow: hidden;
-  background: color-mix(in srgb, var(--paper) 52%, white);
+  background: color-mix(in srgb, var(--paper) 64%, white);
+  border-radius: 26px;
   border: 1px solid var(--line);
-  box-shadow: 0 1px 0 color-mix(in srgb, var(--paper) 80%, white) inset;
-  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.25s ease, box-shadow 0.3s ease;
-}
-
-.work-card:hover {
-  transform: translateY(-6px);
-  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
-  box-shadow: 0 22px 48px color-mix(in srgb, var(--ink) 12%, transparent);
-}
-
-.work-card.featured {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: 0.9fr 1.1fr;
-}
-
-.work-window {
-  position: relative;
-  min-height: 176px;
+  padding: clamp(24px, 3.4vw, 40px);
+  box-shadow:
+    0 1px 2px color-mix(in srgb, var(--ink) 4%, transparent),
+    0 24px 60px -24px color-mix(in srgb, var(--ink) 16%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--paper) 85%, white);
   overflow: hidden;
-  border-bottom: 1px solid var(--line);
+  transition:
+    border-color 0.35s ease,
+    box-shadow 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.work-card.featured .work-window {
-  min-height: 300px;
-  border-bottom: none;
-  border-right: 1px solid var(--line);
-}
-
-.work-metric {
+.work-card::before {
+  content: '';
   position: absolute;
-  top: 14px;
-  right: 14px;
-  z-index: 2;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  padding: 6px 12px;
-  border-radius: 999px;
-  color: var(--ink);
-  background: color-mix(in srgb, var(--paper) 86%, transparent);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border: 1px solid color-mix(in srgb, var(--paper) 60%, transparent);
+  top: 0;
+  left: 28px;
+  right: 28px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  opacity: 0;
+  transition: opacity 0.35s ease;
 }
 
-.work-meta-chip {
-  position: absolute;
-  bottom: 14px;
-  left: 14px;
-  z-index: 2;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 10px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  padding: 5px 11px;
-  border-radius: 999px;
-  color: var(--on-dark);
-  background: color-mix(in srgb, var(--bg-main) 55%, transparent);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border: 1px solid var(--on-dark-line);
+.work-card:hover,
+.work-card:focus-within {
+  border-color: color-mix(in srgb, var(--accent) 44%, var(--line));
+  box-shadow:
+    0 4px 12px color-mix(in srgb, var(--ink) 5%, transparent),
+    0 32px 72px -22px color-mix(in srgb, var(--accent) 24%, color-mix(in srgb, var(--ink) 18%, transparent));
+  transform: translateY(-4px);
 }
 
-.work-body {
+.work-card:hover::before,
+.work-card:focus-within::before {
+  opacity: 1;
+}
+
+.work-card-top {
   display: flex;
-  flex-direction: column;
-  flex: 1;
-  padding: clamp(22px, 2.6vw, 30px);
-}
-
-.work-top {
-  display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  margin-bottom: 18px;
-}
-
-.work-arrow {
-  display: inline-block;
-  font-size: 16px;
-  color: var(--ink-muted);
-  transition: transform 0.25s ease, color 0.25s ease;
-}
-
-.work-card:hover .work-arrow {
-  transform: translate(3px, -3px);
-  color: var(--accent);
-}
-
-.work-body h3 {
-  font-size: clamp(20px, 2.2vw, 26px);
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  margin-bottom: 10px;
-  color: var(--ink);
-}
-
-.work-body p {
-  font-size: 15px;
-  line-height: 1.62;
-  color: var(--ink-muted);
+  gap: 18px;
   margin-bottom: 22px;
 }
 
-.work-body .stack-row {
-  margin-top: auto;
+.work-icon-heading {
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 2.4vw, 24px);
+}
+
+.work-bayer-icon {
+  position: relative;
+  width: 80px;
+  height: 80px;
+  flex-shrink: 0;
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--bg-main);
+  border: 1px solid color-mix(in srgb, var(--ink) 16%, transparent);
+  box-shadow:
+    0 10px 24px -10px color-mix(in srgb, var(--ink) 28%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  transition:
+    transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.3s ease,
+    box-shadow 0.35s ease;
+}
+
+.work-card:hover .work-bayer-icon,
+.work-card:focus-within .work-bayer-icon {
+  transform: scale(1.05);
+  border-color: var(--accent);
+  box-shadow: 0 14px 28px -10px color-mix(in srgb, var(--accent) 45%, color-mix(in srgb, var(--ink) 24%, transparent));
+}
+
+.work-bayer-icon canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  image-rendering: pixelated;
+}
+
+.work-card-title {
+  font-family: 'Parabole', 'Instrument Serif', Georgia, serif;
+  font-size: clamp(26px, 3.4vw, 40px);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  margin-top: 6px;
+}
+
+.work-badge {
+  font-family: 'JetBrains Mono Variable', 'JetBrains Mono', monospace;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--paper) 75%, white);
+  border: 1px solid var(--line);
+  color: var(--ink-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.work-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.work-card-copy {
+  font-size: 15.5px;
+  line-height: 1.65;
+  color: var(--ink-muted);
+  max-width: 62ch;
+  margin-bottom: 22px;
+}
+
+.work-card-copy strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.work-meta-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  padding: 14px 0;
+  margin-bottom: 20px;
+  border-top: 1px solid var(--line-soft);
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.work-meta-item span {
+  display: block;
+  font-family: 'JetBrains Mono Variable', 'JetBrains Mono', monospace;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin-bottom: 4px;
+}
+
+.work-meta-item strong {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.work-card-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.work-card:hover .stack-chip {
+  border-color: color-mix(in srgb, var(--accent) 32%, var(--line));
+  background: color-mix(in srgb, var(--accent) 8%, var(--paper));
+  color: var(--ink);
+}
+
+.work-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.work-btn-visit {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: 'JetBrains Mono Variable', 'JetBrains Mono', monospace;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 9px 18px;
+  border-radius: 999px;
+  text-decoration: none;
+  background: var(--ink);
+  color: var(--paper);
+  transition: background 0.25s ease, transform 0.2s ease;
+}
+
+.work-card:hover .work-btn-visit {
+  background: var(--accent);
+}
+
+.work-btn-visit:hover {
+  transform: translateY(-1px);
+}
+
+.work-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: 'JetBrains Mono Variable', 'JetBrains Mono', monospace;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 9px 14px;
+  border-radius: 999px;
+  text-decoration: none;
+  color: var(--ink-muted);
+  border: 1px solid transparent;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.work-btn-ghost:hover {
+  color: var(--ink);
+  border-color: var(--line);
+}
+
+@media (max-width: 680px) {
+  .work-stack-track {
+    gap: 20px;
+    padding-bottom: 0;
+  }
+
+  .work-slot {
+    position: static;
+  }
+
+  .work-card-top {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .work-bayer-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 14px;
+  }
+
+  .work-meta-strip {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .work-meta-strip .work-meta-item:last-child {
+    grid-column: 1 / -1;
+  }
 }
 
 /* ═══ 7. SKILLS ═══ */
@@ -1014,14 +1165,6 @@
 }
 
 @media (max-width: 900px) {
-  .work-card.featured {
-    grid-template-columns: 1fr;
-  }
-
-  .work-card.featured .work-window {
-    min-height: 200px;
-  }
-
   .skill-groups {
     grid-template-columns: 1fr;
   }
