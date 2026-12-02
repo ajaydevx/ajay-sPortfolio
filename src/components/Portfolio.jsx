@@ -1,5 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { motion } from 'framer-motion';
+import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import MascotBot from './MascotBot';
@@ -12,6 +11,7 @@ import ContactSection from './sections/ContactSection';
 import FooterSection from './sections/FooterSection';
 import DitherBand from './DitherBand';
 import { profile } from '../data/profile';
+import { DUR, EASE, prefersReducedMotion } from '../motion/tokens';
 import { useLenis } from '../utils/scrollContext';
 import { splitWords, EASE_EXPO } from '../utils/text';
 import './Portfolio.css';
@@ -35,24 +35,77 @@ function getIstTime() {
   }).format(new Date());
 }
 
-export default function Portfolio({ hex, palette, runwayRef, scrollPct, onReplay, onShuffle }) {
+function Portfolio({ hex, palette, runwayRef, onReplay, onShuffle }) {
   const containerRef = useRef(null);
   const heroHostRef = useRef(null);
   const heroInnerRef = useRef(null);
   const heroTitleRef = useRef(null);
   const lowerRef = useRef(null);
   const footerRef = useRef(null);
+  const linksRef = useRef(null);
+  const pillRef = useRef(null);
+  const pillInitRef = useRef(false);
   const introPlayedRef = useRef(false);
   const lenisRef = useLenis();
 
   const [activeNav, setActiveNav] = useState('about');
   const [navOverLight, setNavOverLight] = useState(false);
   const [istTime, setIstTime] = useState(getIstTime);
-  const entered = scrollPct >= 88;
+  const [entered, setEntered] = useState(false);
 
   useEffect(() => {
     const id = window.setInterval(() => setIstTime(getIstTime()), 10000);
     return () => window.clearInterval(id);
+  }, []);
+
+  // ── Scroll-truth entry gate (independent of WebGL availability) ──
+  useEffect(() => {
+    const runway = runwayRef?.current;
+    if (!runway) return;
+    const st = ScrollTrigger.create({
+      trigger: runway,
+      start: '81% top',
+      onEnter: () => setEntered(true),
+      onLeaveBack: () => setEntered(false),
+    });
+    return () => st.kill();
+  }, [runwayRef]);
+
+  // ── Active nav pill glide (GSAP) + resize sync ──
+  useLayoutEffect(() => {
+    const linksEl = linksRef.current;
+    const pill = pillRef.current;
+    if (!linksEl || !pill) return;
+    const activeLink = linksEl.querySelector('a.is-active');
+    if (!activeLink) return;
+
+    const x = activeLink.offsetLeft;
+    const width = activeLink.offsetWidth;
+    if (!pillInitRef.current || prefersReducedMotion()) {
+      gsap.set(pill, { x, width });
+      pillInitRef.current = true;
+    } else {
+      gsap.to(pill, {
+        x,
+        width,
+        duration: DUR.fast,
+        ease: EASE.pill,
+        overwrite: 'auto',
+      });
+    }
+  }, [activeNav]);
+
+  useEffect(() => {
+    const linksEl = linksRef.current;
+    const pill = pillRef.current;
+    if (!linksEl || !pill || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => {
+      const activeLink = linksEl.querySelector('a.is-active');
+      if (!activeLink) return;
+      gsap.set(pill, { x: activeLink.offsetLeft, width: activeLink.offsetWidth });
+    });
+    ro.observe(linksEl);
+    return () => ro.disconnect();
   }, []);
 
   // ── Continuous entry: scrubbed fade, no binary pop ──
@@ -181,7 +234,8 @@ export default function Portfolio({ hex, palette, runwayRef, scrollPct, onReplay
               </div>
             </div>
 
-            <div className="pf-links">
+            <div className="pf-links" ref={linksRef}>
+              <span className="nav-pill-bg" ref={pillRef} aria-hidden="true" />
               {NAV.map((item) => (
                 <a
                   key={item.id}
@@ -189,13 +243,6 @@ export default function Portfolio({ hex, palette, runwayRef, scrollPct, onReplay
                   onClick={(e) => goTo(e, item.id)}
                   className={activeNav === item.id ? 'is-active' : ''}
                 >
-                  {activeNav === item.id && (
-                    <motion.span
-                      layoutId="nav-pill"
-                      className="nav-pill-bg"
-                      transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-                    />
-                  )}
                   <span className="nav-label">{item.label}</span>
                 </a>
               ))}
@@ -251,3 +298,5 @@ export default function Portfolio({ hex, palette, runwayRef, scrollPct, onReplay
     </main>
   );
 }
+
+export default memo(Portfolio);

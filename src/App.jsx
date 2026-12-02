@@ -1,16 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import Lenis from 'lenis';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import WebGLCanvas from './components/WebGLCanvas';
 import HeroOverlay from './components/HeroOverlay';
 import HUDPill from './components/HUDPill';
 import ScrollRunway from './components/ScrollRunway';
 import Portfolio from './components/Portfolio';
+import { createScroll } from './motion/scroll';
 import { LenisContext } from './utils/scrollContext';
 import './App.css';
-
-gsap.registerPlugin(ScrollTrigger);
 
 export default function App() {
   const runwayRef = useRef(null);
@@ -30,23 +26,10 @@ export default function App() {
 
   // ── Lenis ⇄ GSAP ScrollTrigger: one clock, one scroll pipeline ──
   useEffect(() => {
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const lenis = new Lenis({
-      lerp: reduce ? 1 : 0.11,
-      smoothWheel: !reduce,
-      wheelMultiplier: 1,
-      touchMultiplier: 1.4,
-    });
+    const { lenis, destroy } = createScroll();
     lenisRef.current = lenis;
-
-    lenis.on('scroll', ScrollTrigger.update);
-    const tick = (time) => lenis.raf(time * 1000);
-    gsap.ticker.add(tick);
-    gsap.ticker.lagSmoothing(0);
-
     return () => {
-      gsap.ticker.remove(tick);
-      lenis.destroy();
+      destroy();
       lenisRef.current = null;
     };
   }, []);
@@ -57,6 +40,10 @@ export default function App() {
 
   const handleHudUpdate = useCallback((nextHud) => {
     setHud(nextHud);
+  }, []);
+
+  const handleShuffle = useCallback(() => {
+    setShuffleCount((c) => c + 1);
   }, []);
 
   const handleEnterPortfolio = useCallback(() => {
@@ -92,7 +79,7 @@ export default function App() {
         heroUiRef={heroUiRef}
         plushOn={plushOn}
         seedLabel={themeInfo.seedLabel}
-        onShuffle={() => setShuffleCount((c) => c + 1)}
+        onShuffle={handleShuffle}
         onTogglePlush={() => setPlushOn((p) => !p)}
         onEnterPortfolio={handleEnterPortfolio}
       />
@@ -109,9 +96,8 @@ export default function App() {
         hex={themeInfo.hex}
         palette={themeInfo.palette}
         runwayRef={runwayRef}
-        scrollPct={hud.scrollPct}
         onReplay={handleReplay}
-        onShuffle={() => setShuffleCount((c) => c + 1)}
+        onShuffle={handleShuffle}
       />
     </LenisContext.Provider>
   );

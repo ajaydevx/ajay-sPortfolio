@@ -151,6 +151,7 @@
 }
 
 .pf-links {
+  position: relative;
   justify-self: center;
   display: inline-flex;
   align-items: center;
@@ -189,10 +190,14 @@
 
 .nav-pill-bg {
   position: absolute;
-  inset: 0;
+  top: 4px;
+  bottom: 4px;
+  left: 0;
+  width: 0;
   border-radius: 999px;
   background: var(--bg-main);
   box-shadow: 0 2px 10px color-mix(in srgb, var(--ink) 20%, transparent);
+  will-change: transform, width;
 }
 
 .nav-label {
@@ -448,10 +453,11 @@
   background: color-mix(in srgb, var(--paper) 52%, white);
   border: 1px solid var(--line);
   box-shadow: 0 1px 0 color-mix(in srgb, var(--paper) 80%, white) inset;
-  transition: border-color 0.25s ease, box-shadow 0.3s ease;
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.25s ease, box-shadow 0.3s ease;
 }
 
 .work-card:hover {
+  transform: translateY(-6px);
   border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
   box-shadow: 0 22px 48px color-mix(in srgb, var(--ink) 12%, transparent);
 }
@@ -526,12 +532,14 @@
 }
 
 .work-arrow {
+  display: inline-block;
   font-size: 16px;
   color: var(--ink-muted);
-  transition: color 0.25s ease;
+  transition: transform 0.25s ease, color 0.25s ease;
 }
 
 .work-card:hover .work-arrow {
+  transform: translate(3px, -3px);
   color: var(--accent);
 }
 

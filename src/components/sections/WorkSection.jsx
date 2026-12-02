@@ -1,5 +1,4 @@
 import { useLayoutEffect, useRef } from 'react';
-import { motion } from 'framer-motion';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import BayerField from '../BayerField';
@@ -11,11 +10,9 @@ function WorkCard({ project, hex, palette, featured }) {
   const cardRef = useRef(null);
 
   return (
-    <motion.article
+    <article
       ref={cardRef}
       className={`work-card${featured ? ' featured' : ''}`}
-      whileHover={{ y: -6 }}
-      transition={{ type: 'spring', stiffness: 320, damping: 26 }}
     >
       <div className="work-window">
         <BayerField hex={hex} palette={palette} variant="card" hostRef={cardRef} />
@@ -27,9 +24,9 @@ function WorkCard({ project, hex, palette, featured }) {
           <span className="card-tag">
             {project.id} / {project.type}
           </span>
-          <motion.span className="work-arrow" aria-hidden="true" whileHover={{ x: 3, y: -3 }}>
+          <span className="work-arrow" aria-hidden="true">
             ↗
-          </motion.span>
+          </span>
         </div>
         <h3>{project.title}</h3>
         <p>{project.desc}</p>
@@ -41,7 +38,7 @@ function WorkCard({ project, hex, palette, featured }) {
           ))}
         </div>
       </div>
-    </motion.article>
+    </article>
   );
 }
 
@@ -69,6 +66,7 @@ export default function WorkSection({ hex, palette }) {
         stagger: 0.14,
         ease: 'power3.out',
         scrollTrigger: { trigger: '.work-grid', start: 'top 82%' },
+        onComplete: () => gsap.set('.work-card', { clearProps: 'transform,opacity' }),
       });
     }, ref);
     return () => ctx.revert();

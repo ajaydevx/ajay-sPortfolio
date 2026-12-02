@@ -1,49 +1,96 @@
-import { useLayoutEffect, useRef, useState } from 'react';
-import { motion, useMotionValue, useSpring, AnimatePresence } from 'framer-motion';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { profile } from '../../data/profile';
+import { DUR, EASE, prefersReducedMotion } from '../../motion/tokens';
 import { splitWords, EASE_EXPO } from '../../utils/text';
 
 gsap.registerPlugin(ScrollTrigger);
 
 function MagneticLink({ href, children, primary, external }) {
   const ref = useRef(null);
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
-  const sx = useSpring(x, { stiffness: 260, damping: 18 });
-  const sy = useSpring(y, { stiffness: 260, damping: 18 });
 
-  const onMove = (e) => {
-    const rect = ref.current.getBoundingClientRect();
-    x.set((e.clientX - rect.left - rect.width / 2) * 0.28);
-    y.set((e.clientY - rect.top - rect.height / 2) * 0.34);
-  };
-  const onLeave = () => {
-    x.set(0);
-    y.set(0);
-  };
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || prefersReducedMotion()) return;
+
+    const qx = gsap.quickTo(el, 'x', { duration: 0.4, ease: EASE.out });
+    const qy = gsap.quickTo(el, 'y', { duration: 0.4, ease: EASE.out });
+    const qs = gsap.quickTo(el, 'scale', { duration: 0.2, ease: EASE.out });
+
+    const onMove = (e) => {
+      const rect = el.getBoundingClientRect();
+      qx((e.clientX - rect.left - rect.width / 2) * 0.28);
+      qy((e.clientY - rect.top - rect.height / 2) * 0.34);
+    };
+    const onDown = () => qs(0.96);
+    const onUp = () => qs(1);
+    const onLeave = () => {
+      qx(0);
+      qy(0);
+      qs(1);
+    };
+
+    el.addEventListener('pointermove', onMove);
+    el.addEventListener('pointerdown', onDown);
+    el.addEventListener('pointerup', onUp);
+    el.addEventListener('pointerleave', onLeave);
+
+    return () => {
+      el.removeEventListener('pointermove', onMove);
+      el.removeEventListener('pointerdown', onDown);
+      el.removeEventListener('pointerup', onUp);
+      el.removeEventListener('pointerleave', onLeave);
+      gsap.killTweensOf(el);
+    };
+  }, []);
 
   return (
-    <motion.a
+    <a
       ref={ref}
       href={href}
       className={`contact-link${primary ? ' primary' : ''}`}
-      style={{ x: sx, y: sy }}
-      onMouseMove={onMove}
-      onMouseLeave={onLeave}
-      whileTap={{ scale: 0.96 }}
       {...(external ? { target: '_blank', rel: 'noreferrer' } : {})}
     >
       {children}
-    </motion.a>
+    </a>
   );
 }
 
 export default function ContactSection() {
   const ref = useRef(null);
   const titleRef = useRef(null);
+  const chipRef = useRef(null);
+  const chipInitRef = useRef(false);
   const [copied, setCopied] = useState(false);
+  const [label, setLabel] = useState('Copy');
+
+  useLayoutEffect(() => {
+    if (!chipInitRef.current) {
+      chipInitRef.current = true;
+      return;
+    }
+    const nextLabel = copied ? 'Copied' : 'Copy';
+    if (prefersReducedMotion() || !chipRef.current) {
+      setLabel(nextLabel);
+      return;
+    }
+    const el = chipRef.current;
+    gsap.killTweensOf(el);
+    const tl = gsap.timeline();
+    tl.to(el, {
+      y: -6,
+      autoAlpha: 0,
+      duration: DUR.tap,
+      ease: EASE.out,
+      onComplete: () => setLabel(nextLabel),
+    }).fromTo(
+      el,
+      { y: 6, autoAlpha: 0 },
+      { y: 0, autoAlpha: 1, duration: DUR.tap, ease: EASE.out }
+    );
+    return () => tl.kill();
+  }, [copied]);
 
   useLayoutEffect(() => {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -93,18 +140,9 @@ export default function ContactSection() {
           </p>
           <button type="button" className="copy-email" onClick={copyEmail}>
             <span className="copy-email-text">{profile.email}</span>
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.span
-                key={copied ? 'copied' : 'copy'}
-                className="copy-email-state"
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.18 }}
-              >
-                {copied ? 'Copied' : 'Copy'}
-              </motion.span>
-            </AnimatePresence>
+            <span ref={chipRef} className="copy-email-state">
+              {label}
+            </span>
           </button>
         </div>
         <div className="contact-actions">
