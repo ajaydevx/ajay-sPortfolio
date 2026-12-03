@@ -117,12 +117,23 @@ function Portfolio({ hex, palette, runwayRef, onReplay, onShuffle }) {
 
     const ctx = gsap.context(() => {
       gsap.set(main, { autoAlpha: 0, y: 36 });
+      const isCoarse = window.matchMedia('(pointer: coarse)').matches && !prefersReducedMotion();
       const tl = gsap.timeline({
         scrollTrigger: {
           trigger: runway,
           start: 'top top',
           end: 'bottom top',
           scrub: 0.4,
+          ...(isCoarse
+            ? {
+                snap: {
+                  snapTo: [0, 1],
+                  duration: { min: 0.25, max: 0.5 },
+                  delay: 0.06,
+                  ease: 'power2.out',
+                },
+              }
+            : {}),
         },
       });
       // Hold invisible through the flood, then rise continuously into place
@@ -152,15 +163,12 @@ function Portfolio({ hex, palette, runwayRef, onReplay, onShuffle }) {
     return () => ctx.revert();
   }, [entered]);
 
-  // ── Hero content drifts away while the pinned stage releases ──
+  // ── Hero content holds steady while pinned, then drifts away on release ──
   useLayoutEffect(() => {
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduce = prefersReducedMotion();
     if (reduce) return;
     const ctx = gsap.context(() => {
-      gsap.to(heroInnerRef.current, {
-        yPercent: -18,
-        autoAlpha: 0,
-        ease: 'none',
+      const tl = gsap.timeline({
         scrollTrigger: {
           trigger: '#home',
           start: 'top top',
@@ -168,6 +176,8 @@ function Portfolio({ hex, palette, runwayRef, onReplay, onShuffle }) {
           scrub: true,
         },
       });
+      tl.to(heroInnerRef.current, { yPercent: 0, autoAlpha: 1, duration: 0.55, ease: 'none' })
+        .to(heroInnerRef.current, { yPercent: -18, autoAlpha: 0, duration: 0.45, ease: 'power1.in' });
     }, containerRef);
     return () => ctx.revert();
   }, []);
