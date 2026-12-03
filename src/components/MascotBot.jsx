@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { prefersReducedMotion } from '../motion/tokens';
 import { createProgram } from '../utils/webglHelpers';
 
 const VS_SOURCE = `
@@ -165,6 +166,7 @@ function parseHexNorm(hex) {
 export default function MascotBot({ isLight, hex, onShuffle }) {
   const dockRef = useRef(null);
   const canvasRef = useRef(null);
+  const [glKey, setGlKey] = useState(0);
   const stateRef = useRef({
     isLight,
     themeTint: parseHexNorm(hex),
@@ -184,15 +186,27 @@ export default function MascotBot({ isLight, hex, onShuffle }) {
     const canvas = canvasRef.current;
     if (!dock || !canvas) return;
 
+    const reduce = prefersReducedMotion();
+    dock.classList.remove('mascot-fallback');
+
     const gl = canvas.getContext('webgl', {
       alpha: true,
       premultipliedAlpha: true,
       antialias: false,
       powerPreference: 'high-performance',
     });
-    if (!gl) return;
+    if (!gl) {
+      dock.classList.add('mascot-fallback');
+      return;
+    }
 
-    const prog = createProgram(gl, VS_SOURCE, FS_SOURCE);
+    let prog;
+    try {
+      prog = createProgram(gl, VS_SOURCE, FS_SOURCE);
+    } catch {
+      dock.classList.add('mascot-fallback');
+      return;
+    }
     gl.useProgram(prog);
 
     const buf = gl.createBuffer();
@@ -313,6 +327,10 @@ export default function MascotBot({ isLight, hex, onShuffle }) {
     }
 
     function wake() {
+      if (reduce) {
+        drawFrame();
+        return;
+      }
       if (!isAnimating) {
         isAnimating = true;
         rafId = requestAnimationFrame(loop);
@@ -366,9 +384,6 @@ export default function MascotBot({ isLight, hex, onShuffle }) {
         wake();
       }, 650);
 
-      if (typeof stateRef.current.onShuffle === 'function') {
-        stateRef.current.onShuffle();
-      }
       wake();
     };
 
@@ -387,18 +402,32 @@ export default function MascotBot({ isLight, hex, onShuffle }) {
       wake();
     };
 
-    dock.addEventListener('pointerenter', handlePointerEnter);
-    dock.addEventListener('pointerleave', handlePointerLeave);
-    dock.addEventListener('click', handleClick);
-    window.addEventListener('pointermove', handleWindowPointerMove);
+    const onContextLost = (e) => {
+      e.preventDefault();
+      cancelAnimationFrame(rafId);
+      dock.classList.add('mascot-fallback');
+    };
+    const onContextRestored = () => setGlKey((k) => k + 1);
+
+    canvas.addEventListener('webglcontextlost', onContextLost);
+    canvas.addEventListener('webglcontextrestored', onContextRestored);
     window.addEventListener('resize', resize);
 
+    if (!reduce) {
+      dock.addEventListener('pointerenter', handlePointerEnter);
+      dock.addEventListener('pointerleave', handlePointerLeave);
+      dock.addEventListener('click', handleClick);
+      window.addEventListener('pointermove', handleWindowPointerMove);
+      scheduleNextBlink();
+      initialBlinkTimer = window.setTimeout(() => triggerBlink(false), 800);
+    }
+
     resize();
-    scheduleNextBlink();
-    initialBlinkTimer = window.setTimeout(() => triggerBlink(false), 800);
 
     return () => {
       if (rafId) cancelAnimationFrame(rafId);
+      canvas.removeEventListener('webglcontextlost', onContextLost);
+      canvas.removeEventListener('webglcontextrestored', onContextRestored);
       window.clearTimeout(blinkTimer);
       window.clearTimeout(doubleBlinkTimer);
       window.clearTimeout(initialBlinkTimer);
@@ -411,7 +440,7 @@ export default function MascotBot({ isLight, hex, onShuffle }) {
       gl.deleteBuffer(buf);
       gl.deleteProgram(prog);
     };
-  }, []);
+  }, [glKey]);
 
   return (
     <div
@@ -420,6 +449,11 @@ export default function MascotBot({ isLight, hex, onShuffle }) {
       role="button"
       tabIndex={0}
       aria-label="Click mascot to shuffle hero palette"
+      onClick={() => {
+        if (typeof stateRef.current.onShuffle === 'function') {
+          stateRef.current.onShuffle();
+        }
+      }}
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();

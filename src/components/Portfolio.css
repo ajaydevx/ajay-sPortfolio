@@ -1370,6 +1370,18 @@
   flex-shrink: 0;
 }
 
+.bayer-field.gl-fallback {
+  background: linear-gradient(var(--bg-main), var(--paper));
+}
+
+.bayer-field.gl-fallback canvas {
+  opacity: 0;
+}
+
+.mascot-fallback canvas {
+  opacity: 0;
+}
+
 /* ═══ 10. FOOTER ═══ */
 .pf-footer {
   position: relative;

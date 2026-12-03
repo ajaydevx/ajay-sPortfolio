@@ -17,5 +17,4 @@ export function splitWords(el) {
   return inners;
 }
 
-export const EASE_OUT = 'power3.out';
 export const EASE_EXPO = 'expo.out';

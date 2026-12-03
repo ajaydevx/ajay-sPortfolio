@@ -11,13 +11,14 @@
 - **NEVER** add `framer-motion`, `Barba.js`, `three.js`, or any new runtime dependency without explicit user approval.
 
 ## 3. WebGL / Canvas Census & Protected Files
-- **9 live contexts**: `WebGLCanvas` (1), `BayerField` hero (1) + bands (2) + cards (3) + footer (1), `MascotBot` (1).
+- **10 live canvases (6 WebGL + 4 CPU 2D)**:
+  - WebGL (6): `WebGLCanvas` (1), `BayerField` hero (1) + bands (2) + footer (1), `MascotBot` (1).
+  - CPU 2D (4): `BayerProjectIcon` in `WorkSection` (4).
 - **Protected files (do not modify unless a task explicitly scopes them)**:
   - `src/components/WebGLCanvas.jsx`
   - `src/components/BayerField.jsx`
   - `src/components/DitherBand.jsx`
   - `src/components/MascotBot.jsx`
-  - `src/components/ArchitecturalBayerHero.jsx` (dead file — scheduled for Task 2)
   - `src/shaders/*`
   - `src/utils/colorEngine.js`, `src/utils/webglHelpers.js`
 - **Never ADD** canvases or WebGL contexts; consolidation is a dedicated future task.

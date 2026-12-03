@@ -1,7 +1,8 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import cobaltArchUrl from '../assets/hero/cobalt-arch.jpg';
 import emeraldGlassUrl from '../assets/hero/emerald-glass.jpg';
 import amberSculptUrl from '../assets/hero/amber-sculpt.jpg';
+import { prefersReducedMotion } from '../motion/tokens';
 import vertexSource from '../shaders/vertex.glsl?raw';
 import fragmentSource from '../shaders/fragment.glsl?raw';
 import {
@@ -28,6 +29,7 @@ export default function WebGLCanvas({
   const stageRef = useRef(null);
   const canvasRef = useRef(null);
   const cursorRingRef = useRef(null);
+  const [glKey, setGlKey] = useState(0);
 
   const latestRef = useRef({
     runwayRef,
@@ -81,18 +83,29 @@ export default function WebGLCanvas({
     const stage = stageRef.current;
     const cursorRing = cursorRingRef.current;
     const eng = engineRef.current;
+    if (!canvas || !stage) return;
+
+    const reduce = prefersReducedMotion();
+    stage.classList.remove('gl-fallback');
 
     const gl = canvas.getContext('webgl', {
       alpha: false,
-      antialias: true,
+      antialias: false,
       powerPreference: 'high-performance',
     });
 
     if (!gl) {
+      stage.classList.add('gl-fallback');
       return;
     }
 
-    const program = createProgram(gl, vertexSource, fragmentSource);
+    let program;
+    try {
+      program = createProgram(gl, vertexSource, fragmentSource);
+    } catch {
+      stage.classList.add('gl-fallback');
+      return;
+    }
     gl.useProgram(program);
 
     const quadBuf = gl.createBuffer();
@@ -151,6 +164,10 @@ export default function WebGLCanvas({
     let rippleHead = 0;
 
     function wake() {
+      if (reduce) {
+        animate(performance.now());
+        return;
+      }
       if (eng.isSleeping) {
         eng.isSleeping = false;
         if (eng.lastSleeping !== false) {
@@ -331,9 +348,13 @@ export default function WebGLCanvas({
       const t = (now - startTime) * 0.001;
 
       // Lenis already smooths the wheel — keep a light internal lerp only
-      eng.smoothScroll += (eng.targetScroll - eng.smoothScroll) * 0.22;
-      if (Math.abs(eng.targetScroll - eng.smoothScroll) < 0.0005) {
+      if (reduce) {
         eng.smoothScroll = eng.targetScroll;
+      } else {
+        eng.smoothScroll += (eng.targetScroll - eng.smoothScroll) * 0.22;
+        if (Math.abs(eng.targetScroll - eng.smoothScroll) < 0.0005) {
+          eng.smoothScroll = eng.targetScroll;
+        }
       }
 
       const heroUiEl = latestRef.current.heroUiRef?.current;
@@ -344,7 +365,7 @@ export default function WebGLCanvas({
         heroUiEl.style.visibility = uiAlpha < 0.01 ? 'hidden' : 'visible';
       }
 
-      if (eng.smoothScroll > 0.02 || !eng.plushOn || isTouchDevice()) {
+      if (reduce || eng.smoothScroll > 0.02 || !eng.plushOn || isTouchDevice()) {
         stage.classList.add('scrollable');
         if (cursorRing) cursorRing.classList.remove('visible', 'pressed');
       } else {
@@ -408,7 +429,7 @@ export default function WebGLCanvas({
       gl.uniform1f(u.dpr, dpr);
       gl.uniform1f(u.time, t);
       gl.uniform1f(u.scroll, eng.smoothScroll);
-      gl.uniform1f(u.plushOn, eng.plushOn ? 1.0 : 0.0);
+      gl.uniform1f(u.plushOn, !reduce && eng.plushOn ? 1.0 : 0.0);
       gl.uniform2f(u.origin, eng.originUv[0], eng.originUv[1]);
       gl.uniform3f(u.mainColor, eng.mainRgb[0], eng.mainRgb[1], eng.mainRgb[2]);
       gl.uniform4f(u.cursor, mouse.sx, mouse.sy, mouse.strength, mouse.press);
@@ -418,10 +439,10 @@ export default function WebGLCanvas({
 
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 
-      const scrollMoving = Math.abs(eng.targetScroll - eng.smoothScroll) > 0.0005;
-      const pointerMoving = mouse.active || maxEnergy > 0.004;
+      const scrollMoving = !reduce && Math.abs(eng.targetScroll - eng.smoothScroll) > 0.0005;
+      const pointerMoving = !reduce && (mouse.active || maxEnergy > 0.004);
 
-      if (!scrollMoving && !pointerMoving) {
+      if (reduce || (!scrollMoving && !pointerMoving)) {
         eng.isSleeping = true;
         if (eng.lastSleeping !== true) {
           eng.lastSleeping = true;
@@ -433,20 +454,37 @@ export default function WebGLCanvas({
       rafId = requestAnimationFrame(animate);
     }
 
+    const onContextLost = (e) => {
+      e.preventDefault();
+      cancelAnimationFrame(rafId);
+      stage.classList.add('gl-fallback');
+    };
+    const onContextRestored = () => setGlKey((k) => k + 1);
+
+    canvas.addEventListener('webglcontextlost', onContextLost);
+    canvas.addEventListener('webglcontextrestored', onContextRestored);
     window.addEventListener('scroll', handleScroll, { passive: true });
     window.addEventListener('resize', resize);
-    window.addEventListener('pointerup', handlePointerUp);
-    stage.addEventListener('pointermove', handlePointerMove);
-    stage.addEventListener('pointerdown', handlePointerDown);
-    stage.addEventListener('pointerleave', handlePointerLeave);
-    stage.addEventListener('pointercancel', handlePointerLeave);
+    if (!reduce) {
+      window.addEventListener('pointerup', handlePointerUp);
+      stage.addEventListener('pointermove', handlePointerMove);
+      stage.addEventListener('pointerdown', handlePointerDown);
+      stage.addEventListener('pointerleave', handlePointerLeave);
+      stage.addEventListener('pointercancel', handlePointerLeave);
+    }
 
     resize();
     loadRandom();
-    rafId = requestAnimationFrame(animate);
+    if (reduce) {
+      animate(performance.now());
+    } else {
+      rafId = requestAnimationFrame(animate);
+    }
 
     return () => {
       cancelAnimationFrame(rafId);
+      canvas.removeEventListener('webglcontextlost', onContextLost);
+      canvas.removeEventListener('webglcontextrestored', onContextRestored);
       window.removeEventListener('scroll', handleScroll);
       window.removeEventListener('resize', resize);
       window.removeEventListener('pointerup', handlePointerUp);
@@ -458,7 +496,7 @@ export default function WebGLCanvas({
       gl.deleteBuffer(quadBuf);
       gl.deleteProgram(program);
     };
-  }, []);
+  }, [glKey]);
 
   return (
     <div className="stage plush-cursor" ref={stageRef}>

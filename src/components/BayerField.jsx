@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createProgram } from '../utils/webglHelpers';
 
 /*
@@ -119,18 +119,6 @@ export function fieldPalette(hex, palette, variant) {
   const soft = hexNorm(palette?.accentSoft || '#E6E9EF');
 
   switch (variant) {
-    case 'card':
-      return {
-        top: deep,
-        mid: lift(accent, 1.15, 0.06),
-        bottom: accent,
-        glow: lift(accent, 1.3, 0.2),
-        haloPos: [0.5, 0.52],
-        haloAmt: 0.5,
-        tileAmt: 0,
-        levels: 6,
-        pixel: 2,
-      };
     case 'band':
       return {
         top: paper,
@@ -180,6 +168,7 @@ export default function BayerField({
 }) {
   const wrapRef = useRef(null);
   const canvasRef = useRef(null);
+  const [glKey, setGlKey] = useState(0);
   const stateRef = useRef({
     target: fieldPalette(hex, palette, variant),
     wake: () => {},
@@ -194,7 +183,9 @@ export default function BayerField({
     const wrap = wrapRef.current;
     const canvas = canvasRef.current;
     const host = hostRef?.current || wrap;
-    if (!canvas || !host) return;
+    if (!canvas || !host || !wrap) return;
+
+    wrap.classList.remove('gl-fallback');
 
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -203,9 +194,18 @@ export default function BayerField({
       antialias: false,
       powerPreference: 'low-power',
     });
-    if (!gl) return;
+    if (!gl) {
+      wrap.classList.add('gl-fallback');
+      return;
+    }
 
-    const prog = createProgram(gl, VS_SOURCE, FS_SOURCE);
+    let prog;
+    try {
+      prog = createProgram(gl, VS_SOURCE, FS_SOURCE);
+    } catch {
+      wrap.classList.add('gl-fallback');
+      return;
+    }
     gl.useProgram(prog);
 
     const buf = gl.createBuffer();
@@ -341,6 +341,15 @@ export default function BayerField({
       wake();
     };
 
+    const onContextLost = (e) => {
+      e.preventDefault();
+      cancelAnimationFrame(rafId);
+      wrap.classList.add('gl-fallback');
+    };
+    const onContextRestored = () => setGlKey((k) => k + 1);
+
+    canvas.addEventListener('webglcontextlost', onContextLost);
+    canvas.addEventListener('webglcontextrestored', onContextRestored);
     host.addEventListener('pointermove', onMove);
     host.addEventListener('pointerleave', onLeave);
 
@@ -359,6 +368,8 @@ export default function BayerField({
 
     return () => {
       if (rafId) cancelAnimationFrame(rafId);
+      canvas.removeEventListener('webglcontextlost', onContextLost);
+      canvas.removeEventListener('webglcontextrestored', onContextRestored);
       io.disconnect();
       ro.disconnect();
       host.removeEventListener('pointermove', onMove);
@@ -366,7 +377,7 @@ export default function BayerField({
       gl.deleteBuffer(buf);
       gl.deleteProgram(prog);
     };
-  }, [hostRef]);
+  }, [hostRef, glKey]);
 
   return (
     <div className={`bayer-field ${className}`} ref={wrapRef} aria-hidden="true">

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import WebGLCanvas from './components/WebGLCanvas';
+import ErrorBoundary from './components/ErrorBoundary';
 import HeroOverlay from './components/HeroOverlay';
 import HUDPill from './components/HUDPill';
 import ScrollRunway from './components/ScrollRunway';
@@ -65,14 +66,16 @@ export default function App() {
 
   return (
     <LenisContext.Provider value={lenisRef}>
-      <WebGLCanvas
-        plushOn={plushOn}
-        shuffleCount={shuffleCount}
-        runwayRef={runwayRef}
-        heroUiRef={heroUiRef}
-        onThemeChange={handleThemeChange}
-        onHudUpdate={handleHudUpdate}
-      />
+      <ErrorBoundary fallback={<div className="stage gl-fallback" />}>
+        <WebGLCanvas
+          plushOn={plushOn}
+          shuffleCount={shuffleCount}
+          runwayRef={runwayRef}
+          heroUiRef={heroUiRef}
+          onThemeChange={handleThemeChange}
+          onHudUpdate={handleHudUpdate}
+        />
+      </ErrorBoundary>
 
       <HeroOverlay
         heroUiRef={heroUiRef}

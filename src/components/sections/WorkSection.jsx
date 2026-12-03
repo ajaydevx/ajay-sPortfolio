@@ -163,6 +163,11 @@ function BayerProjectIcon({ project, hex, active }) {
       stateRef.current.luma = extractLumaFromImage(img, project.cropZoom, project.contrast);
       stateRef.current.wake();
     };
+    img.onerror = () => {
+      if (cancelled) return;
+      stateRef.current.luma = CENTER_DARK_LUMA;
+      stateRef.current.wake();
+    };
     img.src = src;
 
     return () => {

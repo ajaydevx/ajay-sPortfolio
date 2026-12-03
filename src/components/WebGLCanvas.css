@@ -62,3 +62,11 @@
     display: none;
   }
 }
+
+.stage.gl-fallback {
+  background: radial-gradient(circle at 30% 20%, #274059 0%, #182436 45%, #0e1116 100%);
+}
+
+.stage.gl-fallback .gl-canvas {
+  opacity: 0;
+}

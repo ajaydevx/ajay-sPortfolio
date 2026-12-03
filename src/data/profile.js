@@ -53,16 +53,16 @@ export const profile = {
   ],
   education: [
     {
-      degree: 'Bachelor of Computer Application',
-      institution: 'ITM Vocational University',
-      duration: '2022 — 2025',
-      grade: '8.8 CGPA',
-    },
-    {
       degree: 'HSC · Commerce',
       institution: 'Jawahar Navodaya Vidyalaya, Panchmahal',
       duration: '2022',
       grade: '76%',
+    },
+    {
+      degree: 'Bachelor of Computer Application',
+      institution: 'ITM Vocational University',
+      duration: '2022 — 2025',
+      grade: '8.8 CGPA',
     },
   ],
   certifications: [

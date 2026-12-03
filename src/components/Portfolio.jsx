@@ -424,7 +424,7 @@ function Portfolio({ hex, palette, runwayRef, onReplay, onShuffle }) {
       <div className="pf-lower-world" ref={lowerRef}>
         <AboutSection />
         <DitherBand hex={hex} palette={palette} />
-        <WorkSection hex={hex} palette={palette} />
+        <WorkSection hex={hex} />
         <SkillsSection />
         <DitherBand hex={hex} palette={palette} />
         <JourneySection />
