@@ -250,7 +250,7 @@ function WorkCard({ project, hex, index, total, slotRef }) {
   const [inView, setInView] = useState(false);
   const localSlotRef = useRef(null);
   const primaryUrl = project.url || project.repo;
-  const primaryLabel = project.url ? 'Visit Live ↗' : 'View GitHub ↗';
+  const primaryLabel = project.url ? 'Visit Live' : 'View GitHub';
 
   useEffect(() => {
     const el = localSlotRef.current;
@@ -297,8 +297,15 @@ function WorkCard({ project, hex, index, total, slotRef }) {
             </div>
           </div>
 
-          <span className="work-badge">
-            <span className="work-status-dot" aria-hidden="true" />
+          <span className={`work-badge${project.status === 'Live' ? ' is-live' : ''}`}>
+            {project.status === 'Live' ? (
+              <span className="work-status-dot" aria-hidden="true" />
+            ) : (
+              <svg className="work-badge-ico" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                <circle cx="7" cy="7" r="5.2" stroke="currentColor" strokeWidth="1.25" />
+                <path d="M4.6 7.1L6.3 8.8L9.6 5.4" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            )}
             <span>{project.meta || project.status}</span>
           </span>
         </div>
@@ -329,7 +336,10 @@ function WorkCard({ project, hex, index, total, slotRef }) {
                   target="_blank"
                   rel="noreferrer"
                 >
-                  GitHub ↗
+                  <span>GitHub</span>
+                  <svg className="btn-ico" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="M4.5 11.5L11.5 4.5M11.5 4.5H6M11.5 4.5V10" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
                 </a>
               )}
               <a
@@ -338,7 +348,10 @@ function WorkCard({ project, hex, index, total, slotRef }) {
                 target="_blank"
                 rel="noreferrer"
               >
-                {primaryLabel}
+                <span>{primaryLabel}</span>
+                <svg className="btn-ico" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M4.5 11.5L11.5 4.5M11.5 4.5H6M11.5 4.5V10" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
               </a>
             </div>
           )}

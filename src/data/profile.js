@@ -90,7 +90,7 @@ export const profile = {
       metric: '−80% build time',
       year: '2025',
       stack: ['React.js', 'Node.js', 'MongoDB', 'AI API'],
-      url: null,
+      url: 'https://reimagineresume.netlify.app/',
       repo: null,
     },
     {

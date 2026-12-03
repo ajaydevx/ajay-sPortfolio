@@ -26,6 +26,14 @@ const NAV = [
   { id: 'contact', label: 'Contact' },
 ];
 
+const HERO_BUTTERFLIES = [
+  { id: 'b1', x: '12%', y: '24%', scale: 0.92, dur: '17s', delay: '-2s', flap: '0.42s' },
+  { id: 'b2', x: '84%', y: '20%', scale: 0.76, dur: '21s', delay: '-7s', flap: '0.48s' },
+  { id: 'b3', x: '20%', y: '70%', scale: 0.68, dur: '19s', delay: '-11s', flap: '0.45s' },
+  { id: 'b4', x: '78%', y: '64%', scale: 0.88, dur: '23s', delay: '-4s', flap: '0.52s' },
+  { id: 'b5', x: '52%', y: '16%', scale: 0.62, dur: '25s', delay: '-14s', flap: '0.5s' },
+];
+
 function getIstTime() {
   return new Intl.DateTimeFormat('en-GB', {
     timeZone: 'Asia/Kolkata',
@@ -314,6 +322,54 @@ function Portfolio({ hex, palette, runwayRef, onReplay, onShuffle }) {
         <div className="pf-hero-stage">
           <section className="pf-hero" ref={heroHostRef}>
             <BayerField hex={hex} palette={palette} variant="hero" hostRef={heroHostRef} />
+            <div className="hero-butterflies" aria-hidden="true">
+              {HERO_BUTTERFLIES.map((b) => (
+                <span
+                  key={b.id}
+                  className="hero-butterfly"
+                  style={{
+                    '--bx': b.x,
+                    '--by': b.y,
+                    '--bscale': b.scale,
+                    '--bdur': b.dur,
+                    '--bdelay': b.delay,
+                    '--bflap': b.flap,
+                  }}
+                >
+                  <svg viewBox="0 0 32 24" width="28" height="21" fill="none">
+                    <g className="bf-wing bf-left">
+                      <path
+                        d="M15.5 12C11.5 4.2 3.8 2.2 2.2 6.8C0.8 10.6 5.6 13.8 11.4 13.6C6.4 15.2 4.2 19.2 6.8 21.4C9.5 23.6 14 19.6 15.5 14.5"
+                        fill="currentColor"
+                        fillOpacity="0.24"
+                        stroke="currentColor"
+                        strokeWidth="1.2"
+                        strokeLinejoin="round"
+                      />
+                    </g>
+                    <g className="bf-wing bf-right">
+                      <path
+                        d="M16.5 12C20.5 4.2 28.2 2.2 29.8 6.8C31.2 10.6 26.4 13.8 20.6 13.6C25.6 15.2 27.8 19.2 25.2 21.4C22.5 23.6 18 19.6 16.5 14.5"
+                        fill="currentColor"
+                        fillOpacity="0.24"
+                        stroke="currentColor"
+                        strokeWidth="1.2"
+                        strokeLinejoin="round"
+                      />
+                    </g>
+                    <line
+                      x1="16"
+                      y1="7"
+                      x2="16"
+                      y2="18.5"
+                      stroke="currentColor"
+                      strokeWidth="1.3"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                </span>
+              ))}
+            </div>
             <div className="container pf-hero-inner" ref={heroInnerRef}>
               <p className="hero-eyebrow">
                 {profile.name} · {profile.role} · Gujarat, IN
@@ -322,9 +378,42 @@ function Portfolio({ hex, palette, runwayRef, onReplay, onShuffle }) {
                 I build and scale web products with the MERN stack and AI — from first pixel to production.
               </h1>
               <div className="hero-meta">
-                <span className="hero-meta-chip">MERN · MongoDB · AI</span>
-                <span className="hero-meta-chip">BCA · 8.8 CGPA</span>
-                <span className="hero-meta-chip">Microsoft Certified · AI & Cloud</span>
+                <span className="hero-meta-chip">
+                  <svg className="pill-ico" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="M8 2L14 5.2L8 8.4L2 5.2L8 2Z" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" />
+                    <path d="M2 8.2L8 11.4L14 8.2" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
+                    <path d="M2 11.2L8 14.4L14 11.2" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                  <span>MERN · MongoDB · AI</span>
+                </span>
+                <span className="hero-meta-chip">
+                  <svg className="pill-ico" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="M1.5 6L8 3L14.5 6L8 9L1.5 6Z" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" />
+                    <path d="M4 7.3V11.2C4 12.2 5.8 13 8 13C10.2 13 12 12.2 12 11.2V7.3" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+                  </svg>
+                  <span>BCA · 8.8 CGPA</span>
+                </span>
+                <span className="hero-meta-chip">
+                  <svg className="pill-ico" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="M8 1.8L13 3.8V7.6C13 10.9 10.8 13.5 8 14.4C5.2 13.5 3 10.9 3 7.6V3.8L8 1.8Z" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" />
+                    <path d="M5.7 8.1L7.3 9.7L10.5 6.4" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                  <span>Microsoft Certified · AI &amp; Cloud</span>
+                </span>
+                <a
+                  href="#contact"
+                  className="hero-meta-chip is-cta"
+                  onClick={(e) => goTo(e, 'contact')}
+                >
+                  <svg className="pill-ico" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <rect x="2" y="3.2" width="12" height="9.6" rx="2" stroke="currentColor" strokeWidth="1.3" />
+                    <path d="M2.6 4.4L8 8.4L13.4 4.4" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                  <span>Let&apos;s Connect</span>
+                  <svg className="pill-ico pill-arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="M4.5 11.5L11.5 4.5M11.5 4.5H6M11.5 4.5V10" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </a>
               </div>
             </div>
             <MascotBot isLight hex={hex} onShuffle={onShuffle} />
