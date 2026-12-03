@@ -6,7 +6,6 @@ import ScrollRunway from './components/ScrollRunway';
 import Portfolio from './components/Portfolio';
 import { createScroll } from './motion/scroll';
 import { LenisContext } from './utils/scrollContext';
-import './App.css';
 
 export default function App() {
   const runwayRef = useRef(null);

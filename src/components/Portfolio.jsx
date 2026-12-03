@@ -165,7 +165,7 @@ function Portfolio({ hex, palette, runwayRef, onReplay, onShuffle }) {
       const tl = gsap.timeline({ defaults: { ease: EASE_EXPO } });
       tl.from('.hero-eyebrow', { autoAlpha: 0, y: 18, duration: 0.7 })
         .from(words, { yPercent: 110, duration: 1.1, stagger: 0.045 }, '-=0.4')
-        .from('.hero-meta > *', { autoAlpha: 0, y: 14, duration: 0.6, stagger: 0.08 }, '-=0.7')
+        .from('.hero-meta > *', { autoAlpha: 0, y: 14, duration: 0.6, stagger: 0.08, clearProps: 'transform' }, '-=0.7')
         .from('.mascot-dock', { autoAlpha: 0, y: 30, duration: 0.8 }, '-=0.5');
     }, heroHostRef);
     return () => ctx.revert();
