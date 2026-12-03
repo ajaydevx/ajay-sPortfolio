@@ -1599,8 +1599,8 @@
     align-items: center;
     justify-content: center;
     gap: 5px;
-    width: 40px;
-    height: 40px;
+    width: 44px;
+    height: 44px;
     border-radius: 999px;
     border: 1px solid color-mix(in srgb, var(--paper) 55%, transparent);
     background: color-mix(in srgb, var(--paper) 90%, transparent);
@@ -1671,6 +1671,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    min-height: 44px;
     padding: 11px 14px;
     border-radius: 12px;
     text-decoration: none;
@@ -1745,5 +1746,36 @@
   .pf-links a {
     font-size: 10px;
     padding: 5px 7px;
+  }
+}
+
+@media (pointer: coarse), (max-width: 680px) {
+  .pf-brand {
+    position: relative;
+  }
+
+  .pf-brand::after {
+    content: '';
+    position: absolute;
+    inset: -11px -12px;
+  }
+
+  .hero-meta-chip.is-cta {
+    min-height: 44px;
+    padding: 10px 16px;
+  }
+
+  .work-btn-visit,
+  .work-btn-ghost,
+  .replay-btn,
+  .bayer-cta {
+    min-height: 44px;
+  }
+
+  .direct-mail-link,
+  .footer-links a {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
   }
 }

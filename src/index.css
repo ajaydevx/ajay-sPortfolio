@@ -16,14 +16,14 @@
   --accent-soft: #dde3ec;
 
   /* Derived roles — everything below references the theme, never raw slate */
-  --ink-muted: color-mix(in srgb, var(--ink) 62%, transparent);
-  --ink-faint: color-mix(in srgb, var(--ink) 40%, transparent);
-  --line: color-mix(in srgb, var(--ink) 14%, transparent);
-  --line-soft: color-mix(in srgb, var(--ink) 8%, transparent);
+  --ink-muted: color-mix(in srgb, var(--ink) 72%, transparent);
+  --ink-faint: color-mix(in srgb, var(--ink) 64%, transparent);
+  --line: color-mix(in srgb, var(--ink) 16%, transparent);
+  --line-soft: color-mix(in srgb, var(--ink) 9%, transparent);
   --surface: color-mix(in srgb, var(--ink) 4%, transparent);
   --on-dark: color-mix(in srgb, var(--paper) 96%, white);
-  --on-dark-muted: color-mix(in srgb, var(--paper) 68%, transparent);
-  --on-dark-line: color-mix(in srgb, var(--paper) 18%, transparent);
+  --on-dark-muted: color-mix(in srgb, var(--paper) 82%, transparent);
+  --on-dark-line: color-mix(in srgb, var(--paper) 22%, transparent);
 }
 
 * {

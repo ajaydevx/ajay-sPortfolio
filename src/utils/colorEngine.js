@@ -47,9 +47,28 @@ function hslToHex(h, s, l) {
   else if (h < 180) [r, g, b] = [0, c, x];
   else if (h < 240) [r, g, b] = [0, x, c];
   else if (h < 300) [r, g, b] = [x, 0, c];
-  else [r, g, b] = [c, 0, x];
+  else[r, g, b] = [c, 0, x];
 
   return toHex((r + m) * 255, (g + m) * 255, (b + m) * 255);
+}
+
+function hexToRgb(hex) {
+  const n = parseInt(hex.replace('#', ''), 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+
+function relativeLuminance([r, g, b]) {
+  const lin = [r, g, b].map((v) => {
+    const c = v / 255;
+    return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2];
+}
+
+function contrastRatio(hexA, hexB) {
+  const l1 = relativeLuminance(hexToRgb(hexA));
+  const l2 = relativeLuminance(hexToRgb(hexB));
+  return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
 }
 
 /**
@@ -64,15 +83,26 @@ export function applyAdaptiveTheme(r, g, b) {
   const isNeutral = rawS < 8;
   const h = isNeutral ? 218 : rawH;
   const s = isNeutral ? 24 : Math.max(24, Math.min(72, rawS));
-  const l = Math.max(16, Math.min(42, rawL));
-
-  const hex = hslToHex(h, s, l);
+  let l = Math.max(16, Math.min(42, rawL));
 
   // Derived palette — same hue family, different roles
   const paper = hslToHex(h, Math.min(s, 30), 96.5); // tinted "digital paper", never pure #fff
   const paper2 = hslToHex(h, Math.min(s, 28), 92.5); // recessed paper
   const ink = hslToHex(h, Math.min(s, 42), 11); // theme-tinted near-black
-  const accent = hslToHex(h, Math.max(52, Math.min(78, s + 18)), 46);
+
+  // Ensure --bg-main stays dark enough for --on-dark / --on-dark-muted (>= 4.5:1)
+  while (l > 12 && contrastRatio(paper, hslToHex(h, s, l)) < 7.2) {
+    l -= 1;
+  }
+  const hex = hslToHex(h, s, l);
+
+  // Ensure --accent on --paper always passes WCAG AA (>= 4.5:1)
+  const accS = Math.max(52, Math.min(78, s + 18));
+  let accL = 46;
+  while (accL > 16 && contrastRatio(hslToHex(h, accS, accL), paper) < 4.7) {
+    accL -= 1;
+  }
+  const accent = hslToHex(h, accS, accL);
   const accentSoft = hslToHex(h, Math.min(s + 10, 60), 88);
 
   const root = document.documentElement.style;

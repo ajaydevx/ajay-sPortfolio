@@ -1,4 +1,7 @@
 import { useEffect, useRef } from 'react';
+import cobaltArchUrl from '../assets/hero/cobalt-arch.jpg';
+import emeraldGlassUrl from '../assets/hero/emerald-glass.jpg';
+import amberSculptUrl from '../assets/hero/amber-sculpt.jpg';
 import vertexSource from '../shaders/vertex.glsl?raw';
 import fragmentSource from '../shaders/fragment.glsl?raw';
 import {
@@ -12,6 +15,7 @@ import './WebGLCanvas.css';
 
 const TRAIL_LEN = 20;
 const RIPPLE_LEN = 4;
+const HERO_IMAGES = [cobaltArchUrl, emeraldGlassUrl, amberSculptUrl];
 
 export default function WebGLCanvas({
   plushOn,
@@ -194,12 +198,19 @@ export default function WebGLCanvas({
       wake();
     }
 
+    let heroIdx = -1;
     function loadRandom() {
+      const nextIdx =
+        heroIdx < 0
+          ? Math.floor(Math.random() * HERO_IMAGES.length)
+          : (heroIdx + 1 + Math.floor(Math.random() * (HERO_IMAGES.length - 1))) %
+            HERO_IMAGES.length;
+      heroIdx = nextIdx;
       const img = new Image();
       img.crossOrigin = 'anonymous';
       img.onload = () => uploadTextureFromImage(img);
       img.onerror = () => uploadTextureFromImage(generateFallbackArtwork());
-      img.src = `https://picsum.photos/1200/1200?random=${Date.now()}`;
+      img.src = HERO_IMAGES[nextIdx];
     }
     eng.loadRandom = loadRandom;
 
